@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project 3</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <h1>Project 5</h1>
+
+    <img src="project3.png" alt="Project 3" width="600">
+
+    <p><a href="index.html">Back to About Me</a></p>
+
+</body>
+</html>
+
+'''
+Melanie Oliveras
+CS 110 Project 3
+
+My project is a better version of my original project 2. 
+
+I improved by heavily simplifying it and creating seperate functions so that it is reusable. 
+'''
+
+
+# loads the Turtle graphics module, which is a built-in library in Python
+import turtle
+import math
+
+def setup_turtle():
+    """Initialize turtle with standard settings"""
+    t = turtle.Turtle()
+    t.speed(0)  # Fastest speed
+    screen = turtle.Screen()
+    screen.title("Turtle Graphics Assignment")
+    return t, screen
+
+
+def draw_rectangle(t, width, height, fill_color=None):
+    """Draw a rectangle with optional fill"""
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    for _ in range(2):
+        t.forward(width)
+        t.right(90)
+        t.forward(height)
+        t.right(90)
+    if fill_color:
+        t.end_fill()
+
+def draw_square(t, size, fill_color=None):
+    """Draw a square with optional fill"""
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    for _ in range(4):
+        t.forward(size)
+        t.right(90)
+    if fill_color:
+        t.end_fill()
+
+
+def draw_triangle(t, size, fill_color=None):
+    """Draw an equilateral triangle with optional fill"""
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    for _ in range(3):
+        t.forward(size)
+        t.left(120)
+    if fill_color:
+        t.end_fill()
+
+
+def draw_circle(t, radius, fill_color=None):
+    """Draw a circle with optional fill"""
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    t.circle(radius)
+    if fill_color:
+        t.end_fill()
+
+
+def draw_polygon(t, sides, size, fill_color=None):
+    """Draw a regular polygon with given number of sides"""
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    angle = 360 / sides
+    for _ in range(sides):
+        t.forward(size)
+        t.right(angle)
+    if fill_color:
+        t.end_fill()
+
+def draw_curve(t, length, curve_factor, segments=10, fill_color=None):
+    """
+    Draw a curved line using small line segments
+    
+    Parameters:
+    - t: turtle object
+    - length: total length of the curve
+    - curve_factor: positive for upward curve, negative for downward curve
+    - segments: number of segments (higher = smoother curve)
+    - fill_color: optional color to fill if creating a closed shape
+    """
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+        
+    segment_length = length / segments
+    # Save the original heading
+    original_heading = t.heading()
+    
+    for i in range(segments):
+        # Calculate the angle for this segment
+        angle = curve_factor * math.sin(math.pi * i / segments)
+        t.right(angle)
+        t.forward(segment_length)
+        t.left(angle)  # Reset the angle for the next segment
+    
+    # Reset to original heading
+    t.setheading(original_heading)
+    
+    if fill_color:
+        t.end_fill()
+        
+def jump_to(t, x, y):
+    """Move turtle without drawing"""
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+
+
+#YOU MUST add function calls in this draw_scence function defintion
+# to create your scence (No statements outside of function definiions)
+def draw_sun(t, x, y):
+    """Draw the sun at a specified position"""
+    jump_to(t, x, y)
+    draw_circle(t, 50, "yellow")
+
+def draw_house(t, x=-100, y=50): 
+    """Draw a house with a roof, door, and windows."""
+
+    # House
+    jump_to(t, -100, 50)
+    draw_rectangle(t, 200, 150, "pink")
+
+    # Roof
+    jump_to(t, -100, 50)
+    draw_triangle(t, 200, "brown")
+
+    # Door
+    jump_to(t, -20, -30)
+    draw_rectangle(t, 40, 70, "purple")
+
+    # Windows
+    jump_to(t, -80, 0)
+    draw_square(t, 40, "lightblue")
+
+    jump_to(t, 40, 0)
+    draw_square(t, 40, "lightblue")
+
+def draw_tree(t, x, y, trunk_height, trunk_width, leaves_radius):
+    """Draw a tree at a specified position with given dimensions"""
+    # Let the foliage overlap the trunk, then draw the trunk in front.
+    jump_to(t, x + trunk_width / 2, y - trunk_width / 2)
+    draw_circle(t, leaves_radius, "green")
+
+    jump_to(t, x, y)
+    draw_rectangle(t, trunk_width, trunk_height, "brown")
+
+def draw_flower(t, x, y, color):
+    """Draw a flower at a specified position with given color"""
+    jump_to(t, x, y)
+    draw_circle(t, 15, color) 
+
+def draw_scene(t):
+    """Draw a colorful scene with various shapes"""
+    # Set background color
+    screen = t.getscreen()
+    screen.bgcolor("skyblue")
+
+    # Draw green grass
+    jump_to(t, -400, -100)
+    draw_rectangle(t, 800, 300, "lightgreen")
+
+
+    # Draw the sun
+    draw_sun(t, 230, 150)
+
+    # Draw the house
+    draw_house(t)
+
+   # Draw first tree
+   # draw_tree(t, -280, 0, 100, 30, 50)
+
+    # Draw second tree
+    draw_tree(t, 250, 0, 170, 30, 65)
+
+    # Draw colorful flowers
+    draw_flower(t, -180, -170, "red")
+    draw_flower(t, 100, -180, "pink")
+    draw_flower(t, 0, -160, "yellow")
+    
+    # Hide turtle when finished
+    t.hideturtle()
+
+    
+def draw_enhanced_scene(t):
+    """Draw an enhanced scene with additional elements"""
+    draw_scene(t)
+
+    # Draw original house
+    draw_house(t)
+    draw_house(t, 100, 50)  
+    
+    # Draw a second house at a different position
+
+    # Draw second house
+    draw_house(t, -80, -200)  
+    
+    # Draw a second house at a different position
+
+    # Draw additional trees
+    draw_tree(t, -350, 0, 120, 25, 55)
+    draw_tree(t, 300, 0, 150, 30, 60)
+    
+    # Draw additional flowers
+    draw_flower(t, -250, -180, "orange")
+    draw_flower(t, 200, -170, "purple")
+    draw_flower(t, -50, -160, "blue")
+
+    # Hide turtle
+    t.hideturtle()     
+
+# This is the main() function that starts off the execution
+def main():
+    t, screen = setup_turtle()
+    draw_enhanced_scene(t)
+    screen.mainloop()
+
+# if this script is executed, call the main() function
+# meaning when is file is run directly
+if __name__ == "__main__":
+    main()
+
+

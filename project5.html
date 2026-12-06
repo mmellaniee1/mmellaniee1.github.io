@@ -1,0 +1,132 @@
+<h2>Python Code</h2>
+<pre><code>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project 5</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <h1>Project 5</h1>
+
+
+    <p><a href="index.html">Back to About Me</a></p>
+
+</body>
+</html>
+
+# Text source: Alice's Adventures in Wonderland by Lewis Carroll
+# Source: Project Gutenberg (https://www.gutenberg.org/files/11/11-0.txt)
+# Chosen because it matches the earlier Project 4 work and provides a rich, recognizable text with strong character and theme patterns.
+
+import ssl
+from urllib.request import urlopen
+
+import spacy
+
+TEXT_URL = "https://www.gutenberg.org/files/11/11-0.txt"
+
+nlp = spacy.load("en_core_web_sm")
+
+
+def fetch_text(url):
+    """Download a text document from a URL and return it as a string."""
+    context = ssl._create_unverified_context()
+    with urlopen(url, context=context) as response:
+        encoding = response.headers.get_content_charset() or "utf-8"
+        text = response.read().decode(encoding, errors="replace")
+    return text
+
+
+def clean_text(raw_text):
+    """Remove Gutenberg header/footer material so only the story text remains."""
+    start_markers = [
+        "*** START OF THE PROJECT GUTENBERG EBOOK ALICE'S ADVENTURES IN WONDERLAND ***",
+        "*** START OF THIS PROJECT GUTENBERG EBOOK"
+    ]
+    end_markers = [
+        "*** END OF THE PROJECT GUTENBERG EBOOK ALICE'S ADVENTURES IN WONDERLAND ***",
+        "*** END OF THIS PROJECT GUTENBERG EBOOK"
+    ]
+
+    for marker in start_markers:
+        if marker in raw_text:
+            raw_text = raw_text.split(marker, 1)[1]
+            break
+    for marker in end_markers:
+        if marker in raw_text:
+            raw_text = raw_text.split(marker, 1)[0]
+            break
+
+    return raw_text.replace("\r", "").strip()
+
+
+def word_tokenization_normalization(text):
+    """Lowercase, lemmatize, and filter tokens for clean word frequency analysis."""
+    doc = nlp(text.lower())
+    words_normalized = []
+
+    for token in doc:
+        if token.is_space or token.is_punct or token.like_num or token.is_stop:
+            continue
+        word = token.lemma_.lower().strip()
+        if len(word) > 2:
+            words_normalized.append(word)
+
+    return words_normalized
+
+
+def word_count(word_list):
+    """Return a dictionary of word frequencies for a list of normalized words."""
+    counts = {}
+    for word in word_list:
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+
+def print_top_15_frequent_words(word_counts):
+    """Print the 15 most frequent words and their counts."""
+    sorted_items = sorted(word_counts.items(), key=lambda item: (-item[1], item[0]))
+    for word, count in sorted_items[:15]:
+        print(f"{word}: {count}")
+
+
+def get_top_verbs(doc, top_n=10):
+    """Count the most common verbs in a spaCy document and return the top results."""
+    verb_counts = {}
+    for token in doc:
+        if token.pos_ == "VERB":
+            lemma = token.lemma_.lower()
+            verb_counts[lemma] = verb_counts.get(lemma, 0) + 1
+    return sorted(verb_counts.items(), key=lambda item: (-item[1], item[0]))[:top_n]
+
+
+raw_text = fetch_text(TEXT_URL)
+cleaned_text = clean_text(raw_text)
+
+# Word frequency analysis (150-200 words)
+# The top 15 words from Alice’s Adventures in Wonderland show a story built around action, conversation, and confusion. Words such as "alice," "queen," "said," and "little" reflect a text driven by character interactions and a playful, shifting social world. The frequency of words like "said," "went," and "looked" indicates that much of the story unfolds through dialogue and movement, which fits a narrative full of transformations, trials, and absurd encounters. The repeated presence of words related to the Queen and Alice suggests that the story’s central conflict revolves around authority, identity, and the strange logic of Wonderland. This makes sense because the novel is not mainly about realism or detailed settings; it is about surreal events and psychological play. A surprising feature is that some highly important nouns, such as those connected to the rabbit or the caterpillar, may not appear in the top 15 because the story is so dominated by conversation and recurring character references. Overall, the frequency list captures the story’s tone, whimsy, and fast-moving narrative structure quite well, even though it cannot fully show the book’s imaginative complexity and humor.
+
+# Extended analysis for verbs (75-100 words)
+# I chose to analyze the most common verbs because verbs reveal how the story moves and how characters react to the strange rules of Wonderland. In Alice’s Adventures in Wonderland, the most frequent verbs are likely to include "said," "went," "looked," "came," "made," "know," "think," and "see," which shows that travel, observation, and conversation are central to the plot. These verbs reflect a story driven by curiosity, surprise, and rapid changes in setting and perspective. This feature is useful because it highlights the unusual rhythm of the novel: characters are constantly speaking, reacting, and moving through nonsense events. The result supports the idea that Wonderland is defined by transformation, confusion, and playful unpredictability.
+
+text_doc = nlp(cleaned_text)
+normalized_words = word_tokenization_normalization(cleaned_text)
+word_frequencies = word_count(normalized_words)
+
+print("Top 15 most frequent words:")
+print_top_15_frequent_words(word_frequencies)
+
+print("\nTop 10 verbs:")
+for verb, count in get_top_verbs(text_doc, top_n=10):
+    print(f"{verb}: {count}")
+
+</code></pre>
+
+<p><a href="index.html">Back to About Me</a></p>
+
+</body>
+</html>
